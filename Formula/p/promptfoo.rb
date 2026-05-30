@@ -1,8 +1,8 @@
 class Promptfoo < Formula
   desc "Test your LLM app locally"
   homepage "https://promptfoo.dev/"
-  url "https://registry.npmjs.org/promptfoo/-/promptfoo-0.121.12.tgz"
-  sha256 "a6a0f7696f5dbe779858cb4e24149bb515e4104caf60dccc0ffba83907951d07"
+  url "https://registry.npmjs.org/promptfoo/-/promptfoo-0.121.13.tgz"
+  sha256 "4c35b711a22d38dd7ac4dc381851ffb009a053e287055faca3f178eec5bd544f"
   license "MIT"
 
   bottle do
@@ -17,15 +17,6 @@ class Promptfoo < Formula
 
   depends_on "node"
 
-  on_macos do
-    depends_on "llvm" => :build if DevelopmentTools.clang_build_version < 1700
-  end
-
-  fails_with :clang do
-    build 1699
-    cause "better-sqlite3 fails to build"
-  end
-
   def install
     # NOTE: We need to disable optional dependencies to avoid proprietary @anthropic-ai/claude-agent-sdk;
     # however, npm global install seems to ignore `--omit` flags. To work around this, we perform a local
@@ -33,7 +24,6 @@ class Promptfoo < Formula
     (libexec/"promptfoo").install buildpath.children
     cd libexec/"promptfoo" do
       system "npm", "install", "--omit=dev", "--omit=optional", *std_npm_args(prefix: false)
-      system "npm", "run", "--prefix=node_modules/better-sqlite3", "build-release"
       with_env(npm_config_prefix: libexec) do
         system "npm", "link"
       end
